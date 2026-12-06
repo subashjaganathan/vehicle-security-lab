@@ -69,5 +69,5 @@ Photos in the slides are from Wikimedia Commons and are used under their licence
 
 ## Author
 
-**Subash J**, DFIR Expert, PwC India · [subashjaganathan.github.io](https://subashjaganathan.github.io)
+**Subash J**, DFIR Expert · [subashjaganathan.github.io](https://subashjaganathan.github.io)
 Community: [DCG Coimbatore](https://linktr.ee/DCGCoimbatore) · Instagram [@dcgcoimbatore](https://instagram.com/dcgcoimbatore)
