@@ -27,6 +27,7 @@ Slides, hands-on lab and beginner's guide from my talk at the **DCG Coimbatore M
 - **Turn on 6 defences** one at a time: central gateway filtering, SecOC message authentication, an in-vehicle IDS with a vehicle SOC, UWB distance bounding, strong diagnostic access, and signed OTA with secure boot.
 - **Respond as a SOC analyst:** triage alerts and contain the attack.
 - **Investigate as DFIR:** acquire evidence, read fault codes and build the incident timeline and report.
+- **Watch it live:** an animated top view of the car, a live CAN network map where every message travels between ECUs (attacker messages in red, blocked ones end in a ✕), the attack path lighting up and stopping at the defence that blocked it, and a real speedometer dial that shows when the reading is spoofed.
 
 The attacker console shows the commands a real attacker would type (`ip link`, `candump`, `cansend`, `cangen`, Caring Caribou, `nmap`, `openssl`), so you learn the real tools while you play.
 

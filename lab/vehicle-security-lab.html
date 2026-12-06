@@ -4,126 +4,131 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vehicle Security Lab</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
 /* VOICE: a night-time workshop bench — calm, technical, readable from the back of a hall.
    IDEA: an oscilloscope-style bench where a real car's network runs live and you attack it.
    PICTURE: the car itself, top view, with its doors, lamps and attack points lighting up.
-   COLOUR and TYPE: deck colours — ink navy, teal for trusted, orange for attacker; Space Grotesk + Inter + JetBrains Mono.
+   COLOUR and TYPE: the talk deck — near-black ink, off-white text, teal for trusted and defended, signal red for the attacker; Archivo + IBM Plex Sans + IBM Plex Mono.
    LAYOUT: car | live CAN bus | attacker console; SOC, DFIR and matrix below. */
-:root{color-scheme:dark;--bg:#0B1220;--panel:#121B2D;--panel2:#16223A;--line:#22314A;--ink:#EAF0F6;--mut:#A3B3C6;--cy:#22C3B5;--cy2:#7FE3D9;--or:#F47A2E;--red:#FF5C5C;--amb:#F5B83D;
- --sans:Inter,Arial,sans-serif;--head:"Space Grotesk",Arial,sans-serif;--mono:"JetBrains Mono",Consolas,monospace}
+:root{color-scheme:dark;--bg:#111111;--panel:#1A1A1A;--panel2:#222222;--line:#333333;--ink:#F2F0EB;--mut:#A9A59C;--cy:#5BC2AE;--cy2:#9FE0D2;--or:#EF5A48;--red:#FF6B5B;--amb:#F5B83D;
+ --sans:"IBM Plex Sans",Arial,sans-serif;--head:Archivo,Arial,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow-x:clip}
 button,select,input{font:inherit;color:inherit}
 h1,h2,h3{font-family:var(--head);margin:0;line-height:1.15}
 h2{font-size:19px}h3{font-size:15px;color:var(--mut);font-weight:500}
-.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:12px max(2vw,14px);border-bottom:1px solid var(--line);background:#0E1628;position:sticky;top:0;z-index:20}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:12px max(2vw,14px);border-bottom:1px solid var(--line);background:#161616;position:sticky;top:0;z-index:20}
 .brand{display:flex;gap:12px;align-items:center}
-.mark{width:44px;height:44px;border-radius:10px;background:var(--cy);color:var(--bg);display:grid;place-items:center;font:700 15px var(--head)}
+.mark{width:44px;height:44px;border-radius:3px;background:var(--cy);color:var(--bg);display:grid;place-items:center;font:700 15px var(--head)}
 .logoimg{width:50px;height:50px;display:block;border-radius:50%}.brand h1{font-size:22px}.brand p{margin:0;color:var(--mut);font-size:13px}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg{display:flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
 .seg button{background:none;border:0;padding:9px 14px;cursor:pointer;color:var(--mut);min-height:40px}
 .seg button[aria-pressed=true]{background:var(--cy);color:var(--bg);font-weight:600}
 .clock{font:700 15px var(--mono);color:var(--cy2)}
-.b{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;min-height:42px;transition:border-color .15s}
+.b{background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:9px 14px;cursor:pointer;min-height:42px;transition:border-color .15s}
 .b:hover{border-color:var(--cy)}.b:disabled{opacity:.4;cursor:not-allowed}
 .b.pri{background:var(--cy);border-color:var(--cy);color:var(--bg);font-weight:600}
-.b.atk{background:var(--or);border-color:var(--or);color:#1A0E05;font-weight:700}
+.b.atk{background:var(--or);border-color:var(--or);color:#1A0A08;font-weight:700}
 .b.sm{min-height:34px;padding:5px 10px;font-size:13px}
 :focus-visible{outline:2px solid var(--cy2);outline-offset:2px}
 .wrap{padding:14px max(2vw,14px) 40px;display:flex;flex-direction:column;gap:14px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);gap:14px;align-items:start}
 @media(max-width:1250px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c3{grid-column:1/-1}}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .mut{color:var(--mut)}.sm{font-size:13px}.mono{font-family:var(--mono)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:5px;font:700 12px/1 var(--sans);padding:5px 8px;border-radius:999px;white-space:nowrap}
-.p-ok{background:#0F3A37;color:var(--cy2)}.p-bad{background:#4A2312;color:#FFB07F}.p-crit{background:#4A1518;color:#FF9C9C}.p-mute{background:#1C2940;color:var(--mut)}.p-amb{background:#45350F;color:#FFD27A}
+.p-ok{background:#16332E;color:var(--cy2)}.p-bad{background:#4A1F1A;color:#FF9A8C}.p-crit{background:#4A1518;color:#FF9C9C}.p-mute{background:#262626;color:var(--mut)}.p-amb{background:#45350F;color:#FFD27A}
 /* car */
-.carfig{position:relative;background:radial-gradient(ellipse at 50% 55%,#17233A 0,#0E1628 70%);border-radius:12px;border:1px solid var(--line)}
+.carfig{position:relative;background:radial-gradient(ellipse at 50% 55%,#1E1E1E 0,#161616 70%);border-radius:3px;border:1px solid var(--line)}
 .carfig svg{display:block;width:100%;height:auto}
-.cluster{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
-.gauge svg{width:150px;height:110px;display:block}
+.cluster{display:grid;grid-template-columns:180px minmax(0,1fr);gap:12px;align-items:center}
+.gauge svg{width:180px;height:162px;display:block}
 .lamps{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.lamp{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12.5px}
+.lamp{background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:6px 9px;font-size:12.5px}
 .lamp b{display:block;font:700 14px var(--mono)}
 .lamp.on b{color:var(--cy2)}.lamp.warn b{color:var(--or)}.lamp.crit b{color:var(--red)}
 .ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ctrl .b{width:100%}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut)}
-select,input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;font-size:15px}
+select,input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:8px 10px;min-height:40px;font-size:15px}
 input[type=range]{width:100%;accent-color:var(--cy)}
 /* defences */
 .def{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
 .def:first-of-type{border-top:0}
-.sw{position:relative;width:46px;height:26px;border-radius:13px;background:#26354F;border:0;cursor:pointer;padding:0;margin-top:2px}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#7C8BA1;transition:left .15s}
+.sw{position:relative;width:46px;height:26px;border-radius:13px;background:#3A3A3A;border:0;cursor:pointer;padding:0;margin-top:2px}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#8A867E;transition:left .15s}
 .sw[aria-checked=true]{background:var(--cy)}.sw[aria-checked=true]::after{left:23px;background:#fff}
 .def b{font-size:14px}.def p{margin:0;font-size:12.5px;color:var(--mut)}
 /* bus */
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
 .tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;cursor:pointer;color:var(--mut);min-height:40px}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--cy)}
-.dump{font:12.5px/1.55 var(--mono);background:#070C17;border:1px solid var(--line);border-radius:10px;padding:8px 10px;height:330px;overflow:hidden;display:flex;flex-direction:column-reverse}
+.dump{font:12.5px/1.55 var(--mono);background:#0B0B0B;border:1px solid var(--line);border-radius:3px;padding:8px 10px;height:330px;overflow:hidden;display:flex;flex-direction:column-reverse}
 .dump div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dump .atk{color:#FFB07F}.dump .rej{color:#FF9C9C;text-decoration:line-through}.dump .who{color:var(--mut)}
+.dump .atk{color:#FF9A8C}.dump .rej{color:#FF9C9C;text-decoration:line-through}.dump .who{color:var(--mut)}
 .sn{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
 .sn th{text-align:left;color:var(--mut);font:600 11.5px var(--sans);padding:4px 6px;border-bottom:1px solid var(--line)}
-.sn td{padding:4px 6px;border-bottom:1px solid #1A263D;white-space:nowrap}
-.sn tr.new td{background:#3A2112}.sn .ch{background:var(--or);color:#1A0E05;border-radius:3px;padding:0 2px}
+.sn td{padding:4px 6px;border-bottom:1px solid #2A2A2A;white-space:nowrap}
+.sn tr.new td{background:#3A1A16}.sn .ch{background:var(--or);color:#1A0A08;border-radius:3px;padding:0 2px}
 .sn .nm{font-family:var(--sans);color:var(--mut);font-size:12px}
-.snwrap{height:330px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#070C17}
+.snwrap{height:330px;overflow:auto;border:1px solid var(--line);border-radius:3px;background:#0B0B0B}
+/* network map */
+#net{display:block;width:100%;height:250px;background:#0B0B0B;border:1px solid var(--line);border-radius:3px}
+.netleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);padding-top:6px}
+.netleg span{display:inline-flex;align-items:center;gap:6px}.netleg i{width:9px;height:9px;border-radius:50%;display:inline-block}.netleg b{color:#EF5A48}
+.pres #net{height:330px}
 /* attacks */
 .alist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.alist button{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:54px}
-.alist button[aria-pressed=true]{border-color:var(--or);background:#24190F}
+.alist button{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:54px}
+.alist button[aria-pressed=true]{border-color:var(--or);background:#2A1614}
 .alist .t{font-weight:600;font-size:13.5px}.alist .pill{align-self:flex-start}
 .term div{white-space:pre-wrap;word-break:break-word}
-.term{font:12.5px/1.55 var(--mono);background:#070C17;border:1px solid var(--line);border-radius:10px;padding:10px;height:250px;overflow:auto}
-.term .c{color:var(--cy2)}.term .o{color:#FFB07F}.term .x{color:#FF9C9C}.term .i{color:var(--mut)}.term .k{color:#B8F7EF}
-.verdict{border-radius:10px;padding:10px 12px;font-weight:600}
-.v-ok{background:#4A2312;color:#FFD0B0}.v-bl{background:#0F3A37;color:#B8F7EF}.v-sk{background:#1C2940;color:var(--mut)}
+.term{font:12.5px/1.55 var(--mono);background:#0B0B0B;border:1px solid var(--line);border-radius:3px;padding:10px;height:250px;overflow:auto}
+.term .c{color:var(--cy2)}.term .o{color:#FF9A8C}.term .x{color:#FF9C9C}.term .i{color:var(--mut)}.term .k{color:#C9EFE6}
+.verdict{border-radius:3px;padding:10px 12px;font-weight:600}
+.v-ok{background:#4A1F1A;color:#FFD3CC}.v-bl{background:#16332E;color:#C9EFE6}.v-sk{background:#262626;color:var(--mut)}
 /* lower */
 .lower .tabs button{font-size:15px}
-.alert{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
-.alert.crit{border-color:#6B2226}.alert.closed{opacity:.55}
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.alert{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:var(--panel2)}
+.alert.crit{border-color:#6B2622}.alert.closed{opacity:.55}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:3px}
 table.t{width:100%;border-collapse:collapse;font-size:13.5px}
-table.t th{text-align:left;font:600 12px var(--sans);color:var(--mut);padding:7px 10px;background:#0E1628;border-bottom:1px solid var(--line)}
-table.t td{padding:7px 10px;border-bottom:1px solid #1A263D;vertical-align:top}
+table.t th{text-align:left;font:600 12px var(--sans);color:var(--mut);padding:7px 10px;background:#161616;border-bottom:1px solid var(--line)}
+table.t td{padding:7px 10px;border-bottom:1px solid #2A2A2A;vertical-align:top}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 @media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
-.st{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.st{background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:10px 12px}
 .st b{display:block;font-family:var(--head);font-size:15px}
-.find{border-left:4px solid var(--or);background:#1E1810;border-radius:10px;padding:10px 12px}
-.find.ok{border-left-color:var(--cy);background:#0F2A2A}
-.find b{display:block}.find p{margin:4px 0 0;font-size:13.5px;color:#E6D9CC}
-.empty{border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--mut);text-align:center}
+.find{border-left:4px solid var(--or);background:#221614;border-radius:3px;padding:10px 12px}
+.find.ok{border-left-color:var(--cy);background:#132824}
+.find b{display:block}.find p{margin:4px 0 0;font-size:13.5px;color:#E8DED8}
+.empty{border:1px dashed var(--line);border-radius:3px;padding:18px;color:var(--mut);text-align:center}
 /* tour */
-.tour{display:none;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:linear-gradient(90deg,#0F3A37,#121B2D);border:1px solid var(--cy);border-radius:14px;padding:12px 16px}
+.tour{display:none;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:linear-gradient(90deg,#16332E,#1A1A1A);border:1px solid var(--cy);border-radius:3px;padding:12px 16px}
 .tour.on{display:grid}
 .tour .n{font:700 28px var(--head);color:var(--cy2)}
-.tour h2{font-size:20px}.tour p{margin:2px 0 0;color:#D6E4EF}
+.tour h2{font-size:20px}.tour p{margin:2px 0 0;color:#E4E0D8}
 .tour .done{color:var(--cy2);font-weight:700}
 @media(max-width:700px){.tour{grid-template-columns:minmax(0,1fr)}}
-.glow{box-shadow:0 0 0 3px var(--cy),0 0 24px rgba(34,195,181,.55)!important;border-radius:12px}
+.glow{box-shadow:0 0 0 3px var(--cy),0 0 24px rgba(91,194,174,.5)!important;border-radius:3px}
 .log{font-size:13px;max-height:340px;overflow:auto}
-.log div{display:grid;grid-template-columns:72px 110px minmax(0,1fr);gap:8px;padding:5px 2px;border-bottom:1px solid #1A263D}
+.log div{display:grid;grid-template-columns:72px 110px minmax(0,1fr);gap:8px;padding:5px 2px;border-bottom:1px solid #2A2A2A}
 .log .w{color:var(--mut);font-family:var(--mono);font-size:12px}
 .foot{color:var(--mut);font-size:12.5px;text-align:center;padding-top:6px}
 .wrap{zoom:var(--z,1)}
 #presBtn[aria-pressed=true]{background:var(--cy);color:var(--bg);font-weight:600}
 body.pres{font-size:18px}.pres .dump,.pres .sn,.pres .term{font-size:16.5px}.pres .dump,.pres .snwrap{height:440px}.pres .term{height:330px}
 .pres h2{font-size:24px}.pres .tour h2{font-size:27px}.pres .tour p{font-size:19px}.pres .lamp{font-size:15px}.pres .lamp b{font-size:18px}
-.pres .gauge svg{width:190px;height:140px}.pres .cluster{grid-template-columns:190px minmax(0,1fr)}.pres .alist .t{font-size:16px}.pres .b{font-size:16px}
+.pres .gauge svg{width:230px;height:207px}.pres .cluster{grid-template-columns:230px minmax(0,1fr)}.pres .alist .t{font-size:16px}.pres .b{font-size:16px}
 .pres .sn .nm{font-size:14px}.pres .verdict{font-size:18px}
 .v-pa{background:#45350F;color:#FFE2A6}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .pulse{animation:pulse 1s infinite}
-@media(max-width:760px){.top{position:static;gap:8px}.brand p{display:none}#presBtn,#zIn,#zOut{display:none}.top .row .mut{display:none}.alist{grid-template-columns:minmax(0,1fr)}.dump,.snwrap{height:280px}.term{height:220px}.ctrl{grid-template-columns:repeat(2,minmax(0,1fr))}.cluster{grid-template-columns:minmax(0,1fr)}.gauge{display:flex;justify-content:center}.lamps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.log div{grid-template-columns:64px minmax(0,1fr)}.log div span:nth-child(2){display:none}}
+@media(max-width:760px){.top{position:static;gap:8px}.brand p{display:none}#presBtn,#zIn,#zOut{display:none}.top .row .mut{display:none}.alist{grid-template-columns:minmax(0,1fr)}.dump,.snwrap{height:280px}#net{height:220px}.term{height:220px}.ctrl{grid-template-columns:repeat(2,minmax(0,1fr))}.cluster{grid-template-columns:minmax(0,1fr)}.gauge{display:flex;justify-content:center}.lamps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.log div{grid-template-columns:64px minmax(0,1fr)}.log div span:nth-child(2){display:none}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}.sw::after{transition:none}}
 </style>
 </head>
@@ -169,6 +174,8 @@ body.pres{font-size:18px}.pres .dump,.pres .sn,.pres .term{font-size:16.5px}.pre
   <!-- column 2: CAN bus -->
   <section class="card c2" id="busCard">
    <div class="hd"><h2>CAN bus · body and powertrain</h2><span class="pill p-mute" id="busRate">0 frames/s</span></div>
+   <div class="netwrap"><canvas id="net" role="img" aria-label="Live map of the car network: messages travel between ECUs; attacker messages are red, blocked ones end in a cross"></canvas>
+   <div class="netleg"><span><i style="background:#9FE0D2"></i>ECU message</span><span><i style="background:#EF5A48"></i>Attacker message</span><span><b>✕</b> Blocked</span><span><b style="color:#5BC2AE">◆</b> Defence on</span></div></div>
    <div class="row">
     <button class="b pri" id="capBtn">Start capture</button>
     <button class="b" id="baseBtn" disabled>Mark baseline</button>
@@ -277,9 +284,9 @@ function bus(id,data,src,entry){const f={t:now(),id,d:data,src,entry:entry||"ECU
  let res={ok:true};
  if(DBC[id]&&DBC[id].prot&&S.def.secoc){const v=verify(f);if(!v.ok){f.rej=v.why;S.stats.secocRej++;res={ok:false,why:"SecOC: "+v.why,by:"SecOC"};}}
  if(res.ok)apply(f);
- return res;}
+ viz.frame(f,res);return res;}
 function inject(entry,id,data,src){if(S.def.gw&&(entry==="OBD"||entry==="IVI")){const allow=entry==="OBD"?(id===0x7DF||(id>=0x7E0&&id<=0x7EF)):false;
-  if(!allow){S.gwlog.push({t:now(),entry,id});if(S.gwlog.length>300)S.gwlog.shift();if(S.def.ids)raise("R2","Gateway blocked 0x"+hx(id)+" coming from the "+ENTRY[entry],"high","gw"+entry+id,entry==="IVI"?"pivot":null);
+  if(!allow){S.gwlog.push({t:now(),entry,id});if(S.gwlog.length>300)S.gwlog.shift();viz.gw(entry,id);if(S.def.ids)raise("R2","Gateway blocked 0x"+hx(id)+" coming from the "+ENTRY[entry],"high","gw"+entry+id,entry==="IVI"?"pivot":null);
    return{ok:false,why:"Gateway: 0x"+hx(id)+" is not allowed from the "+ENTRY[entry],by:"Gateway"};}}
  const d=new Uint8Array(8);d.set(data.slice(0,8));return bus(id,d,src||"ATTACKER",entry);}
 
@@ -484,7 +491,7 @@ function mkCon(){const el=$("#term");el.innerHTML="";const add=(cl,t)=>{const d=
 let running=false;
 async function runAtk(id,quiet){if(running)return;running=true;const a=ATK.find(x=>x.id===id),e=($("#entry")&&$("#entry").value)||a.entries[0];const c=mkCon();
  c.info(a.t+" · entry: "+(ENTRY[e]||e)+" · tool: "+a.tool);$("#verdict").innerHTML="";setBusy(true);
- let r;try{r=await a.run(c,e);}catch(err){c.err(String(err));r={res:"skip"};}
+ viz.start(id,e);let r;try{r=await a.run(c,e);}catch(err){c.err(String(err));r={res:"skip"};}viz.end(id,r);
  S.mx[id]={...r,def:{...S.def},t:now()};flags[id+"_"+r.res]=true;
  if(r.res==="success")log("Attacker","fail",a.t+" succeeded");else if(r.res==="blocked")log("Defence","ok",a.t+" blocked by "+r.by);else if(r.res==="partial")log("Defence","warn",a.t+" partly blocked by "+r.by);
  if(id==="replay"&&r.res==="blocked")flags.replayBlocked=true;if(id==="theft")flags.theftRun=(flags.theftRun||0)+1;
@@ -498,40 +505,68 @@ function resetCar(keepDefs){const def=S.def,log0=S.log,alerts=S.alerts,mx=S.mx,u
  for(const k of Object.keys(fv))delete fv[k];for(const k of Object.keys(rv))delete rv[k];$("#spd").value=0;$("#fobLoc").value="car";}
 
 /* ---------- rendering ---------- */
-function carSvg(){const c=S.car,lk=c.locked,dc=lk?"#22C3B5":"#F47A2E",bl=c.blink,fk=c.fakeIndUntil>now(),L=((c.left||c.haz)&&bl)||(fk&&(c.fakeInd&1)),R=((c.right||c.haz)&&bl)||(fk&&(c.fakeInd&2)),at=S.attacker;
- const door=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${lk?"#123238":"#3A2112"}" stroke="${dc}" stroke-width="2.5"/>`;
- const pt=(x,y,lab,on,col)=>`<g><circle cx="${x}" cy="${y}" r="${on?11:7}" fill="${on?col:"#26354F"}" ${on?'class="pulse"':""}/><circle cx="${x}" cy="${y}" r="3" fill="#EAF0F6"/></g>`;
- return `<svg viewBox="0 0 520 290" role="img" aria-label="Top view of the car. Doors ${lk?"locked":"unlocked"}, engine ${c.engine?"running":"off"}.">
- <defs><linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22324D"/><stop offset="1" stop-color="#16223A"/></linearGradient></defs>
- <ellipse cx="262" cy="258" rx="200" ry="12" fill="#070C17"/>
- ${[[110,40],[350,40],[110,232],[350,232]].map(([x,y])=>`<rect x="${x}" y="${y}" width="70" height="22" rx="7" fill="#0B1220" stroke="#3A4C6B" stroke-width="2"/>`).join("")}
- <path d="M78 66 Q48 70 44 110 L44 186 Q48 222 78 226 L408 226 Q470 218 478 168 L480 146 L478 124 Q470 74 408 66 Z" fill="url(#bd)" stroke="#3A4C6B" stroke-width="3"/>
- ${door(150,64,98,30)}${door(252,64,98,30)}${door(150,198,98,30)}${door(252,198,98,30)}
- <path d="M352 92 L398 104 L398 190 L352 202 Z" fill="#0E1628" stroke="#2E4060" stroke-width="2"/><path d="M104 98 L136 92 L136 202 L104 196 Z" fill="#0E1628" stroke="#2E4060" stroke-width="2"/>
- <rect x="150" y="98" width="200" height="96" rx="10" fill="#101A2C" stroke="#2E4060"/>
- <text x="250" y="152" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="16" font-weight="700" fill="${dc}">${lk?"LOCKED":"UNLOCKED"}</text>
- <text x="250" y="174" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#A3B3C6">${c.engine?"Engine running":"Engine off"}${c.contained?" · restart blocked":""}</text>
- <rect x="462" y="80" width="14" height="30" rx="4" fill="${c.engine?"#EAF0F6":"#3A4C6B"}"/><rect x="462" y="182" width="14" height="30" rx="4" fill="${c.engine?"#EAF0F6":"#3A4C6B"}"/>
- <circle cx="470" cy="76" r="7" fill="${L?"#F5B83D":"#3A2E12"}"/><circle cx="58" cy="80" r="7" fill="${L?"#F5B83D":"#3A2E12"}"/><circle cx="470" cy="216" r="7" fill="${R?"#F5B83D":"#3A2E12"}"/><circle cx="58" cy="212" r="7" fill="${R?"#F5B83D":"#3A2E12"}"/>
- ${pt(452,96,"",at==="HEAD","#F47A2E")}${pt(340,180,"",at==="OBD","#F47A2E")}${pt(370,146,"",!!S.car.fw.IVI.bad,"#FF5C5C")}
- <text x="440" y="56" font-family="Inter,Arial" font-size="11" fill="#A3B3C6" text-anchor="middle">Headlight</text>
- <text x="322" y="214" font-family="Inter,Arial" font-size="11" fill="#A3B3C6" text-anchor="end">OBD-II</text>
- <text x="360" y="128" font-family="Inter,Arial" font-size="11" fill="#A3B3C6" text-anchor="end">Head unit</text>
- <g transform="translate(14,10)"><rect width="${S.fob==="car"?118:134}" height="24" rx="12" fill="${S.fob==="car"?"#0F3A37":"#45350F"}"/><text x="12" y="16" font-family="Inter,Arial" font-size="12" fill="#EAF0F6">Key fob: ${S.fob==="car"?"at the car":"in the house"}</text></g>
+function carSvg(){const c=S.car,t=now(),lk=c.locked,on=c.engine,bl=c.blink,fk=c.fakeIndUntil>t,
+ L=((c.left||c.haz)&&bl)||(fk&&(c.fakeInd&1)),R=((c.right||c.haz)&&bl)||(fk&&(c.fakeInd&2)),at=S.attacker,brk=c.brakeOffUntil>t,mal=!!c.fw.IVI.bad;
+ const TEAL="#5BC2AE",RED="#EF5A48",AMB="#F5B83D",INK="#F2F0EB",MUT="#A9A59C",dc=lk?TEAL:RED;
+ const lock=(x,y)=>`<g transform="translate(${x},${y})"><path d="${lk?"M-3.5 0 V-4 a3.5 3.5 0 0 1 7 0 V0":"M-3.5 -2 V-7 a3.5 3.5 0 0 1 7 0"}" fill="none" stroke="${dc}" stroke-width="1.8"/><rect x="-5" y="0" width="10" height="8" rx="1.5" fill="${dc}"/></g>`;
+ const door=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="26" fill="${lk?"#16332E":"#3A1A16"}" stroke="${dc}" stroke-width="2"/>`;
+ const ind=(x,y,o)=>`${o?`<circle cx="${x}" cy="${y}" r="15" fill="${AMB}" opacity=".28"/>`:""}<circle cx="${x}" cy="${y}" r="6" fill="${o?AMB:"#3A2E12"}"/>`;
+ const wheel=(x,y)=>`<rect x="${x}" y="${y}" width="72" height="22" rx="5" fill="#0B0B0B" stroke="#4A4A4A" stroke-width="2"/>${brk?`<rect x="${x+24}" y="${y+5}" width="24" height="12" fill="none" stroke="${RED}" stroke-width="2.5"/>`:""}`;
+ const pt=(x,y,act)=>act?`<circle cx="${x}" cy="${y}" r="13" fill="${RED}" opacity=".35" class="pulse"/><circle cx="${x}" cy="${y}" r="6" fill="${RED}"/>`:`<circle cx="${x}" cy="${y}" r="5" fill="#3D3D3D" stroke="#6A6A6A"/>`;
+ const lbl=(x,y,s,a,col)=>`<text x="${x}" y="${y}" font-family="IBM Plex Sans,Arial" font-size="11" fill="${col||MUT}" text-anchor="${a||"middle"}">${s}</text>`;
+ return `<svg viewBox="0 0 520 300" role="img" aria-label="Top view of the car. Doors ${lk?"locked":"unlocked"}, engine ${on?"running":"off"}${brk?", brake assist disabled":""}.">
+ <defs><linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#303030"/><stop offset=".5" stop-color="#262626"/><stop offset="1" stop-color="#1C1C1C"/></linearGradient>
+ <linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2A3438"/><stop offset="1" stop-color="#3E4C52"/></linearGradient>
+ <linearGradient id="bm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF4D6" stop-opacity=".55"/><stop offset="1" stop-color="#FFF4D6" stop-opacity="0"/></linearGradient>
+ <radialGradient id="eg"><stop offset="0" stop-color="${AMB}" stop-opacity=".55"/><stop offset="1" stop-color="${AMB}" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="262" cy="276" rx="215" ry="10" fill="#0B0B0B"/>
+ ${on?`<polygon points="486,84 520,52 520,122" fill="url(#bm)"/><polygon points="486,216 520,178 520,248" fill="url(#bm)"/><circle cx="22" cy="208" r="7" fill="#8A867E" opacity=".25"/><circle cx="10" cy="214" r="5" fill="#8A867E" opacity=".18"/>`:""}
+ ${wheel(100,40)}${wheel(358,40)}${wheel(100,238)}${wheel(358,238)}
+ <path d="M74 60 C44 64 34 96 34 150 C34 204 44 236 74 240 L404 240 C458 236 486 206 488 150 C486 94 458 64 404 60 Z" fill="url(#bd)" stroke="#4A4A4A" stroke-width="2.5"/>
+ ${on?`<ellipse cx="440" cy="150" rx="44" ry="60" fill="url(#eg)" class="pulse"/>`:""}
+ <path d="M400 64 Q476 78 482 150 Q476 222 400 236" fill="none" stroke="#3D3D3D" stroke-width="2"/>
+ ${door(150,60,98)}${door(252,60,96)}${door(150,214,98)}${door(252,214,96)}
+ ${lock(200,72)}${lock(300,72)}${lock(200,226)}${lock(300,226)}
+ <path d="M350 86 L394 100 Q402 150 394 200 L350 214 Z" fill="url(#gl)" stroke="#4A4A4A" stroke-width="1.5"/>
+ <path d="M98 92 L130 86 L130 214 L98 208 Q90 150 98 92 Z" fill="url(#gl)" stroke="#4A4A4A" stroke-width="1.5"/>
+ <rect x="132" y="88" width="216" height="124" rx="8" fill="#212121" stroke="#3D3D3D" stroke-width="1.5"/>
+ <rect x="330" y="48" width="18" height="10" rx="3" fill="#2E2E2E" stroke="#4A4A4A"/><rect x="330" y="242" width="18" height="10" rx="3" fill="#2E2E2E" stroke="#4A4A4A"/>
+ <rect x="356" y="136" width="12" height="28" fill="${mal||at==="IVI"?RED:TEAL}" opacity="${mal?1:.75}" ${mal?'class="pulse"':""}/>
+ <path d="M138 142 L158 150 L138 158 Z" fill="#4A4A4A"/>
+ <rect x="478" y="82" width="8" height="26" fill="${on?"#FFF7E0":"#4A4A4A"}"/><rect x="478" y="192" width="8" height="26" fill="${on?"#FFF7E0":"#4A4A4A"}"/>
+ <rect x="36" y="78" width="7" height="26" fill="${on?"#D7372A":"#4A1F1A"}"/><rect x="36" y="196" width="7" height="26" fill="${on?"#D7372A":"#4A1F1A"}"/>
+ ${ind(482,72,L)}${ind(42,72,L)}${ind(482,228,R)}${ind(42,228,R)}
+ <text x="240" y="140" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="17" font-weight="600" fill="${dc}">${lk?"LOCKED":"UNLOCKED"}</text>
+ <text x="240" y="160" text-anchor="middle" font-family="IBM Plex Sans,Arial" font-size="12" fill="${on?INK:MUT}">${on?"Engine running":"Engine off"}${c.contained?" · restart blocked":""}</text>
+ ${brk?`<text x="240" y="180" text-anchor="middle" font-family="IBM Plex Sans,Arial" font-size="12" font-weight="600" fill="${RED}">BRAKE ASSIST OFF</text>`:""}
+ ${mal?`<text x="240" y="198" text-anchor="middle" font-family="IBM Plex Sans,Arial" font-size="11" font-weight="600" fill="${RED}">Head unit infected</text>`:""}
+ ${pt(474,98,at==="HEAD")}${pt(330,202,at==="OBD")}${pt(148,150,false)}
+ ${at==="HEAD"?`<line x1="474" y1="98" x2="500" y2="26" stroke="${RED}" stroke-width="2.5"/><rect x="486" y="8" width="30" height="18" fill="${RED}"/>${lbl(476,20,"CAN injector","end",RED)}`:lbl(470,30,"Headlight wiring","end")}
+ ${at==="OBD"?`<line x1="330" y1="202" x2="312" y2="282" stroke="${RED}" stroke-width="2.5"/><rect x="292" y="280" width="40" height="16" fill="${RED}"/>${lbl(286,292,"Attacker device","end",RED)}`:lbl(330,292,"OBD-II port")}
+ ${lbl(148,128,"TCU")}${lbl(362,128,"Head unit","end")}
+ <g transform="translate(10,8)"><rect width="${S.fob==="car"?124:140}" height="24" fill="${S.fob==="car"?"#16332E":"#45350F"}"/><text x="10" y="16" font-family="IBM Plex Sans,Arial" font-size="12" fill="${INK}">Key fob: ${S.fob==="car"?"at the car":"in the house"}</text></g>
  </svg>`;}
-function gaugeSvg(v){const a=Math.min(v,260)/260*240-210,r=a*Math.PI/180,x=75+56*Math.cos(r),y=78+56*Math.sin(r);
- const arc=(f,t,col,w)=>{const p=d=>[75+60*Math.cos(d*Math.PI/180),78+60*Math.sin(d*Math.PI/180)];const [x1,y1]=p(f),[x2,y2]=p(t);return `<path d="M${x1} ${y1} A60 60 0 ${t-f>180?1:0} 1 ${x2} ${y2}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;};
- const fake=Math.abs(S.car.disp-S.car.speed)>15;
- return `<svg viewBox="0 0 150 110" role="img" aria-label="Speedometer shows ${Math.round(v)} km/h">${arc(-210,30,"#26354F",8)}${arc(-210,Math.max(-209.9,a),fake?"#F47A2E":"#22C3B5",8)}
- <line x1="75" y1="78" x2="${x}" y2="${y}" stroke="#EAF0F6" stroke-width="3" stroke-linecap="round"/><circle cx="75" cy="78" r="5" fill="#EAF0F6"/>
- <text x="75" y="104" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="18" fill="${fake?"#F47A2E":"#EAF0F6"}">${Math.round(v)}</text></svg>`;}
+let gv=0;
+function gaugeSvg(v){gv+=(v-gv)*.45;if(Math.abs(v-gv)<.6)gv=v;const val=Math.max(0,Math.min(gv,260)),cx=90,cy=86,R=66;
+ const P=(deg,r)=>[cx+r*Math.cos(deg*Math.PI/180),cy+r*Math.sin(deg*Math.PI/180)],A=s=>-225+s/260*270;
+ const arc=(f,t,r,col,w)=>{const [x1,y1]=P(A(f),r),[x2,y2]=P(A(t),r);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${A(t)-A(f)>180?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${col}" stroke-width="${w}" fill="none"/>`;};
+ const fake=Math.abs(S.car.disp-S.car.speed)>15;let ticks="";
+ for(let s=0;s<=260;s+=10){const maj=s%40===0,[a,b]=P(A(s),R-1),[c,d]=P(A(s),R-(maj?10:5));ticks+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="${s>=220?"#EF5A48":"#8A867E"}" stroke-width="${maj?2:1}"/>`;
+  if(maj){const [tx,ty]=P(A(s),R-20);ticks+=`<text x="${tx.toFixed(1)}" y="${(ty+3.5).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#A9A59C">${s}</text>`;}}
+ const [nx,ny]=P(A(val),R-6),[tx,ty]=P(A(val)+180,10);
+ return `<svg viewBox="0 0 180 162" role="img" aria-label="Speedometer shows ${Math.round(v)} km/h${fake?", which does not match the real speed":""}">
+ <circle cx="${cx}" cy="${cy}" r="${R+6}" fill="#161616" stroke="#333"/>${arc(0,260,R+2,"#2A2A2A",3)}${arc(220,260,R+2,"#EF5A48",3)}${val>0?arc(0,val,R+2,fake?"#EF5A48":"#5BC2AE",3):""}${ticks}
+ <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${fake?"#EF5A48":"#F2F0EB"}" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="#F2F0EB"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="#161616"/>
+ ${fake?`<text x="${cx}" y="62" text-anchor="middle" font-family="IBM Plex Sans,Arial" font-weight="600" font-size="9.5" fill="#EF5A48">SPOOFED</text>`:""}
+ <text x="${cx}" y="128" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="600" font-size="20" fill="${fake?"#EF5A48":"#F2F0EB"}">${Math.round(v)}</text><text x="${cx}" y="141" text-anchor="middle" font-family="IBM Plex Sans,Arial" font-size="9" fill="#A9A59C">km/h</text></svg>`;}
+let lastCar="";function setCar(){const h=carSvg();if(h!==lastCar){lastCar=h;$("#carFig").innerHTML=h;}}
 function lampsHtml(){const c=S.car,brk=c.brakeOffUntil>now();
  const L=(cls,l,v)=>`<div class="lamp ${cls}"><span class="mut">${l}</span><b>${v}</b></div>`;
  return L(c.engine?"on":"","Engine",c.engine?"RUNNING":"OFF")+L(c.immob?"on":"warn","Immobiliser",c.immob?"LOCKED":"RELEASED")+L(c.locked?"on":"warn","Doors",c.locked?"LOCKED":"UNLOCKED")+L(brk?"crit":"on","Brake assist",brk?"DISABLED":"OK")+
   L("","Real speed",Math.round(c.speed)+" km/h")+L(c.contained?"warn":"","SOC",c.contained?"RESTART BLOCKED":"No action")+
   L(S.dosUntil>now()?"crit":"on","CAN bus",S.dosUntil>now()?"FLOODED":"OK")+L(c.fakeIndUntil>now()?"warn":"","Indicators",c.fakeIndUntil>now()?"UNEXPECTED":(c.haz?"HAZARD":c.left?"LEFT":c.right?"RIGHT":"OFF"));}
 let lastDefsHtml="";
-function render(){$("#carFig").innerHTML=carSvg();$("#gauge").innerHTML=gaugeSvg(S.car.disp);$("#lamps").innerHTML=lampsHtml();
+function render(){setCar();$("#gauge").innerHTML=gaugeSvg(S.car.disp);$("#lamps").innerHTML=lampsHtml();
  const c=S.car;$("#carSum").textContent=(c.engine?(c.speed>1?"Driving":"Engine on"):"Parked")+" · "+(c.locked?"locked":"unlocked");$("#carSum").className="pill "+(c.locked?"p-ok":"p-bad");
  $("#engBtn").textContent=c.engine?"Stop engine":"Start engine";$("#spdV").textContent=$("#spd").value;
  const on=Object.values(S.def).filter(Boolean).length;$("#defSum").textContent=on+" of 6 on";$("#defSum").className="pill "+(on?"p-ok":"p-mute");
@@ -672,8 +707,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(id==="dlRep"&&S.dfir)download("incident-"+S.dfir.caseId+".txt",reportText());
  if(id==="presBtn"){const on=!document.body.classList.contains("pres");document.body.classList.toggle("pres",on);b.setAttribute("aria-pressed",on);}
  if(id==="zIn"||id==="zOut"){const z=Math.min(1.6,Math.max(.7,(+getComputedStyle(document.documentElement).getPropertyValue("--z")||1)+(id==="zIn"?.1:-.1)));document.documentElement.style.setProperty("--z",z.toFixed(2));}
- if(id==="demoReset"){const keep={def:{...S.def},cap:S.cap,mx:S.mx,log:S.log,sniff:S.sniff};resetCar(false);Object.assign(S,keep);for(const k of Object.keys(alertAt))delete alertAt[k];for(const k of [idsWin,idsLast,idsTim])for(const x of Object.keys(k))delete k[x];$("#term").innerHTML="";$("#verdict").innerHTML="";log("Lab","info","Demo reset: fresh car, alerts and evidence cleared; capture and defences kept.");renderLower();}
- if(id==="resetAll"){resetCar(false);for(const k of Object.keys(alertAt))delete alertAt[k];for(const k of [idsWin,idsLast,idsTim])for(const x of Object.keys(k))delete k[x];S.alerts=[];S.mx={};S.dfir=null;for(const k of Object.keys(flags))delete flags[k];for(const k of Object.keys(S.sniff))delete S.sniff[k];tour=0;$("#term").innerHTML="";$("#verdict").innerHTML="";log("Lab","info","Lab reset.");render();renderLower();}
+ if(id==="demoReset"){viz.clear();const keep={def:{...S.def},cap:S.cap,mx:S.mx,log:S.log,sniff:S.sniff};resetCar(false);Object.assign(S,keep);for(const k of Object.keys(alertAt))delete alertAt[k];for(const k of [idsWin,idsLast,idsTim])for(const x of Object.keys(k))delete k[x];$("#term").innerHTML="";$("#verdict").innerHTML="";log("Lab","info","Demo reset: fresh car, alerts and evidence cleared; capture and defences kept.");renderLower();}
+ if(id==="resetAll"){viz.clear();resetCar(false);for(const k of Object.keys(alertAt))delete alertAt[k];for(const k of [idsWin,idsLast,idsTim])for(const x of Object.keys(k))delete k[x];S.alerts=[];S.mx={};S.dfir=null;for(const k of Object.keys(flags))delete flags[k];for(const k of Object.keys(S.sniff))delete S.sniff[k];tour=0;$("#term").innerHTML="";$("#verdict").innerHTML="";log("Lab","info","Lab reset.");render();renderLower();}
  if(id==="mGuided"||id==="mFree"){guided=id==="mGuided";$("#mGuided").setAttribute("aria-pressed",guided);$("#mFree").setAttribute("aria-pressed",!guided);}
  if(id==="tNext"){if(tour<TOUR.length-1)tour++;else{guided=false;$("#mGuided").setAttribute("aria-pressed",false);$("#mFree").setAttribute("aria-pressed",true);}}
  if(id==="tBack"&&tour>0)tour--;
@@ -687,7 +722,80 @@ document.addEventListener("change",e=>{if(e.target.id==="entry")S.ui.entry=e.tar
 /* ---------- loops ---------- */
 let frame=0;
 function loop(){tick();frame++;if(frame%3===0){$("#clock").textContent=clk();renderBus();$("#gauge").innerHTML=gaugeSvg(S.car.disp);$("#lamps").innerHTML=lampsHtml();}
- if(frame%8===0){$("#carFig").innerHTML=carSvg();if(guided)$("#tDone").textContent=TOUR[tour].ok()?"✓ Done. Click Next.":"";if(S.cap.on)$("#capInfo").textContent=`Capturing: ${S.cap.frames.length} frames${S.cap.base?" · baseline marked at "+clk(S.cap.base.t):""}.`;}}
+ if(frame%8===0){setCar();if(guided)$("#tDone").textContent=TOUR[tour].ok()?"✓ Done. Click Next.":"";if(S.cap.on)$("#capInfo").textContent=`Capturing: ${S.cap.frames.length} frames${S.cap.base?" · baseline marked at "+clk(S.cap.base.t):""}.`;}}
+/* ---------- live network map (canvas) ---------- */
+const viz=(()=>{const cv=$("#net");if(!cv||!cv.getContext)return{frame(){},gw(){},start(){},end(){},clear(){}};
+ const cx=cv.getContext("2d"),C={line:"#3D3D3D",wire:"#5A5A5A",ink:"#F2F0EB",mut:"#A9A59C",teal:"#5BC2AE",teal2:"#9FE0D2",red:"#EF5A48",amb:"#F5B83D",node:"#1E1E1E"};
+ const N={CLOUD:[.09,24,"Cloud"],TCU:[.09,72,"TCU"],IVI:[.09,120,"Head unit"],OBD:[.09,214,"OBD-II"],GW:[.27,166,"Gateway"],ECM:[.41,106,"ECM"],EPS:[.545,106,"Steering"],ESC:[.68,106,"Brakes"],CLU:[.83,106,"Cluster"],BCM:[.43,226,"BCM"],KEY:[.60,226,"Key ECU"],HEAD:[.79,226,"Headlight"],FOB:[.92,38,"Key fob"]};
+ const BUS=["ECM","EPS","ESC","CLU","BCM","KEY","HEAD"],BY=166;
+ const SRC={ECM:"ECM",EPS:"EPS",ESC:"ESC",BCM:"BCM",Cluster:"CLU","Key ECU":"KEY"},ENT={OBD:"OBD",HEAD:"HEAD",IVI:"IVI",RF:"FOB",CDN:"CLOUD"};
+ const RCV={0x0D0:"CLU",0x130:"ESC",0x188:"CLU",0x19B:"BCM",0x1A0:"ESC",0x244:"CLU",0x2A0:"ECM",0x2B0:"CLU",0x320:"GW",0x412:"CLU",0x7E0:"BCM",0x7E8:"OBD"};
+ const ROUTE={replay:[null,"BCM"],spoof:[null,"CLU"],stealth:[null,"CLU"],theft:["HEAD","ECM"],relay:["FOB","KEY"],uds:["OBD","BCM"],ota:["CLOUD","TCU","IVI"],pivot:["CLOUD","TCU","IVI","ESC"],dos:[null,"BUS"],fuzz:[null,"BUS"]};
+ let W=0,H=0,s=1,sy=1,parts=[],marks=[],path=null;
+ const P=k=>k==="BUS"?{x:.975*W,y:BY*sy}:{x:N[k][0]*W,y:N[k][1]*sy};
+ function route(a,b){const pa=P(a),pb=P(b),by=BY*sy,pts=[pa];
+  if(a==="FOB"||(a==="CLOUD"&&b==="TCU")||(a==="TCU"&&b==="IVI"))return[pa,pb];
+  if(BUS.includes(a))pts.push({x:pa.x,y:by});else if(a!=="GW")pts.push(P("GW"));
+  if(b==="BUS"){pts.push(pb);return pts;}
+  if(BUS.includes(b))pts.push({x:pb.x,y:by});else if(b!=="GW")pts.push(P("GW"));
+  pts.push(pb);return pts;}
+ function chain(nodes){let pts=[];for(let i=0;i<nodes.length-1;i++){const r=route(nodes[i],nodes[i+1]);pts=pts.concat(i?r.slice(1):r);}return pts;}
+ function poly(pts){const seg=[0];for(let i=1;i<pts.length;i++)seg.push(seg[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));return seg;}
+ function at(pts,seg,d){for(let i=1;i<pts.length;i++)if(d<=seg[i]){const f=(d-seg[i-1])/((seg[i]-seg[i-1])||1);return{x:pts[i-1].x+(pts[i].x-pts[i-1].x)*f,y:pts[i-1].y+(pts[i].y-pts[i-1].y)*f};}return pts[pts.length-1];}
+ function add(nodes,o){if(!W)return;const pts=chain(nodes),seg=poly(pts);parts.push({pts,seg,t0:performance.now(),...o});if(parts.length>260)parts.splice(0,parts.length-260);}
+ function frame(f,res){const atk=!SRC[f.src];if(!atk&&parts.length>140)return;
+  const from=atk?(ENT[f.entry]||"OBD"):SRC[f.src],to=RCV[f.id]||"BUS";if(from===to)return;
+  add([from,to],{col:atk?C.red:C.teal2,r:atk?3.6:2.2,spd:atk?300:420,x:!res.ok?{at:to,lab:"SecOC"}:null});}
+ function gw(entry,id){add([ENT[entry]||"OBD","GW"],{col:C.red,r:3.6,spd:300,x:{at:"GW",lab:"Gateway"}});}
+ function start(id,e){const r=ROUTE[id];if(!r)return;const E=ENT[e]||"OBD",nodes=r.map(n=>n===null?E:n);path={id,nodes,t0:performance.now(),res:null,by:null,te:0};}
+ function end(id,r){if(!path||path.id!==id)return;path.res=r.res;path.by=r.by||"";path.te=performance.now();}
+ function clear(){parts=[];marks=[];path=null;}
+ function blocker(p){const b=p.by,t=p.nodes[p.nodes.length-1];return b.includes("Gateway")?"GW":b.includes("UWB")?"KEY":b.includes("diagnostic")?"BCM":b.includes("OTA")?"IVI":b.includes("SOC")?"ECM":t;}
+ const font=(w,px)=>`${w} ${px*s}px "IBM Plex Sans",Arial,sans-serif`;
+ function X(x,y,sz,col){cx.strokeStyle=col;cx.lineWidth=3*s;cx.beginPath();cx.moveTo(x-sz,y-sz);cx.lineTo(x+sz,y+sz);cx.moveTo(x+sz,y-sz);cx.lineTo(x-sz,y+sz);cx.stroke();}
+ function lockG(x,y,k,col){cx.fillStyle=col;cx.fillRect(x-5*k,y-1*k,10*k,8*k);cx.strokeStyle=col;cx.lineWidth=1.8*k;cx.beginPath();cx.arc(x,y-1*k,3.5*k,Math.PI,0);cx.stroke();}
+ function shield(x,y,k,col){cx.fillStyle=col;cx.beginPath();cx.moveTo(x,y-9*k);cx.lineTo(x+8*k,y-6*k);cx.quadraticCurveTo(x+8*k,y+5*k,x,y+10*k);cx.quadraticCurveTo(x-8*k,y+5*k,x-8*k,y-6*k);cx.closePath();cx.fill();}
+ function pill(x,y,txt,bg,fg){cx.font=font(600,11);const w=cx.measureText(txt).width+16*s,h=20*s;cx.fillStyle=bg;cx.fillRect(x-w/2,y-h/2,w,h);cx.fillStyle=fg;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(txt,x,y+.5);}
+ function draw(){requestAnimationFrame(draw);const cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;const dpr=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);parts=[];}
+  W=cw;H=ch;sy=H/250;s=Math.max(.72,Math.min(1.35,Math.min(W/470,sy)));cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  const T=performance.now(),t=now(),by=BY*sy,flood=S.dosUntil>t,d=S.def;
+  cx.font=font(600,9.5);cx.fillStyle="#6A675F";cx.textAlign="left";cx.textBaseline="alphabetic";cx.fillText("INFOTAINMENT · DIAGNOSTICS",6*s,H-6*s);cx.textAlign="right";cx.fillText("BODY + POWERTRAIN CAN",W-6*s,H-6*s);
+  const ln=(a,b,dash,col,w)=>{const p=P(a),q=P(b);cx.setLineDash(dash||[]);cx.strokeStyle=col||C.line;cx.lineWidth=(w||2)*s;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y);cx.stroke();cx.setLineDash([]);};
+  ln("CLOUD","TCU",[4*s,4*s]);ln("TCU","IVI");ln("IVI","GW");ln("OBD","GW");
+  const fob=P("FOB"),key=P("KEY");cx.setLineDash([2*s,5*s]);cx.strokeStyle=S.fob==="car"?"#4A4A4A":"#6A5A2A";cx.lineWidth=1.5*s;cx.beginPath();cx.moveTo(fob.x,fob.y);cx.lineTo(key.x,key.y);cx.stroke();cx.setLineDash([]);
+  for(const k of BUS){const p=P(k);cx.strokeStyle=C.line;cx.lineWidth=2*s;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x,by);cx.stroke();}
+  const x0=P("GW").x,x1=.975*W,pul=.5+.5*Math.sin(T/120);
+  cx.strokeStyle=flood?`rgba(239,90,72,${.55+.45*pul})`:C.wire;cx.lineWidth=(flood?4:2)*s;for(const o of[-3,3]){cx.beginPath();cx.moveTo(x0,by+o*s);cx.lineTo(x1,by+o*s);cx.stroke();}
+  if(d.secoc){for(const f of[.38,.62,.86]){lockG(x0+(x1-x0)*f,by-13*s,.9*s,C.teal);}}
+  if(d.ids){const rx=x1-4*s,ry=by+20*s,a=T/600;cx.strokeStyle="rgba(91,194,174,.5)";cx.lineWidth=1.5*s;cx.beginPath();cx.arc(rx-10*s,ry,10*s,0,Math.PI*2);cx.stroke();cx.strokeStyle=C.teal;cx.beginPath();cx.moveTo(rx-10*s,ry);cx.lineTo(rx-10*s+10*s*Math.cos(a),ry+10*s*Math.sin(a));cx.stroke();cx.font=font(600,9.5);cx.fillStyle=C.teal;cx.textAlign="right";cx.fillText("IDS",rx-24*s,ry+3.5*s);}
+  if(d.uwb){for(let i=0;i<3;i++){const ph=((T/1400)+i/3)%1;cx.strokeStyle=`rgba(91,194,174,${(1-ph)*.7})`;cx.lineWidth=1.5*s;cx.beginPath();cx.arc(key.x,key.y,(14+ph*26)*s,0,Math.PI*2);cx.stroke();}}
+  if(path){const age=path.te?T-path.te:0,alpha=path.te?Math.max(0,1-Math.max(0,age-6000)/1500):1;
+   if(alpha<=0)path=null;else{const pts=chain(path.nodes);cx.globalAlpha=alpha;let stop=pts.length-1;
+    if(path.res==="blocked"||path.res==="partial"){const bp=P(blocker(path));let best=stop,bd=1e9;pts.forEach((p,i)=>{const dd=Math.hypot(p.x-bp.x,p.y-bp.y);if(dd<bd){bd=dd;best=i;}});stop=best;}
+    cx.lineWidth=5*s;cx.strokeStyle="rgba(239,90,72,.25)";cx.beginPath();pts.slice(0,stop+1).forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.stroke();
+    cx.lineWidth=2.5*s;cx.strokeStyle=C.red;cx.setLineDash(path.res?[]:[8*s,6*s]);cx.lineDashOffset=-T/25;cx.beginPath();pts.slice(0,stop+1).forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.stroke();cx.setLineDash([]);
+    if(stop<pts.length-1){cx.strokeStyle="#4A4A4A";cx.setLineDash([4*s,4*s]);cx.beginPath();pts.slice(stop).forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.stroke();cx.setLineDash([]);}
+    cx.globalAlpha=1;}}
+  parts=parts.filter(p=>{const dist=(T-p.t0)/1000*p.spd*s,len=p.seg[p.seg.length-1];if(dist>=len){if(p.x){const q=P(p.x.at);marks.push({x:q.x,y:q.y,lab:p.x.lab,t:T});if(marks.length>12)marks.shift();}return false;}
+   const q=at(p.pts,p.seg,dist);if(p.col===C.red){cx.fillStyle="rgba(239,90,72,.3)";cx.beginPath();cx.arc(q.x,q.y,p.r*2.2*s,0,Math.PI*2);cx.fill();}cx.fillStyle=p.col;cx.beginPath();cx.arc(q.x,q.y,p.r*s,0,Math.PI*2);cx.fill();return true;});
+  const tgt=path&&path.res==="success"?path.nodes[path.nodes.length-1]:null;
+  for(const k of Object.keys(N)){const p=P(k),w=(k==="GW"?64:58)*s,h=22*s,isAt=(S.attacker&&ENT[S.attacker]===k),bad=(k==="IVI"&&S.car.fw.IVI.bad),hit=tgt===k;
+   cx.fillStyle=hit||bad?"#3A1A16":k==="FOB"?(S.fob==="car"?"#16332E":"#45350F"):C.node;cx.fillRect(p.x-w/2,p.y-h/2,w,h);
+   cx.strokeStyle=isAt||hit||bad?`rgba(239,90,72,${.6+.4*pul})`:(k==="GW"&&d.gw)?C.teal:"#4A4A4A";cx.lineWidth=(isAt||hit||bad||(k==="GW"&&d.gw)?2.5:1.5)*s;cx.strokeRect(p.x-w/2,p.y-h/2,w,h);
+   cx.font=font(600,10.5);cx.fillStyle=C.ink;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(k==="FOB"&&S.fob!=="car"?"Fob · 30 m":N[k][2],p.x,p.y+.5);}
+  if(d.gw){const g=P("GW");shield(g.x,g.y-24*s,1.05*s,C.teal);}
+  if(d.uds){const o=P("OBD");lockG(o.x+34*s,o.y,1*s,C.teal);}
+  if(d.ota){const o=P("TCU");cx.fillStyle=C.teal;cx.beginPath();cx.arc(o.x+35*s,o.y,6*s,0,Math.PI*2);cx.fill();cx.strokeStyle="#111";cx.lineWidth=2*s;cx.beginPath();cx.moveTo(o.x+32*s,o.y);cx.lineTo(o.x+34.5*s,o.y+2.5*s);cx.lineTo(o.x+38.5*s,o.y-2.5*s);cx.stroke();}
+  marks=marks.filter(m=>T-m.t<1100);for(const m of marks){cx.globalAlpha=1-(T-m.t)/1100;X(m.x,m.y,7*s,C.red);cx.globalAlpha=1;}
+  if(path&&path.res&&path.res!=="success"&&path.res!=="skip"){const b=P(blocker(path)),age=T-path.te,al=Math.max(0,1-Math.max(0,age-6000)/1500);cx.globalAlpha=al;X(b.x,b.y,11*s,C.red);cx.globalAlpha=1;}
+  if(flood)pill(W*.58,18*sy,"CAN BUS FLOODED",`rgba(239,90,72,${.7+.3*pul})`,"#111");
+  else if(path){const al=path.te?Math.max(0,1-Math.max(0,(T-path.te)-6000)/1500):1;cx.globalAlpha=al;
+   if(!path.res)pill(W*.58,18*sy,"Attack in progress…","#3A1A16",C.red);
+   else if(path.res==="success")pill(W*.58,18*sy,"Attack succeeded",C.red,"#111");
+   else if(path.res==="blocked")pill(W*.58,18*sy,"Blocked by "+path.by,C.teal,"#111");
+   else if(path.res==="partial")pill(W*.58,18*sy,"Partly blocked by SecOC",C.amb,"#111");cx.globalAlpha=1;}}
+ requestAnimationFrame(draw);return{frame,gw,start,end,clear};})();
 initOEM().then(()=>{log("Lab","info","Lab ready. OEM signing key generated (ECDSA P-256, non-extractable).");render();renderLower();renderTour();setInterval(loop,50);})
  .catch(err=>{document.querySelector(".wrap").insertAdjacentHTML("afterbegin",`<div class="card"><h2>The lab could not start</h2><p>${esc(err.message)}. Use a current Chrome, Edge or Firefox.</p></div>`);});
 }
