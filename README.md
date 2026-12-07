@@ -9,7 +9,7 @@ Slides, hands-on lab and beginner's guide from my talk at the **DCG Coimbatore M
 | Folder | What it is |
 |---|---|
 | [`lab/`](lab/) | **Vehicle Security Lab**: a browser-based car-hacking simulator. One HTML file, no install, works offline. |
-| [`guide/`](guide/) | **Beginner's guide** (PDF): every attack step by step, what you captured, how the bypass worked, and which defence stops it. |
+| [`guide/`](guide/) | **Easy guide** (9-page PDF, start here) and the **full guide** (PDF): every attack step by step, each console line explained, and which defence stops it. |
 | [`slides/`](slides/) | The talk as **PDF** and **PowerPoint** (with full speaker notes). |
 
 ## Run the lab
