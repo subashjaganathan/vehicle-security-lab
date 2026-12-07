@@ -24,6 +24,7 @@ Slides, hands-on lab and beginner's guide from my talk at the **DCG Coimbatore M
 
 - **Sniff** a simulated CAN bus with `candump`-style capture, mark a baseline and find the door-unlock frame.
 - **Run 10 real-world attacks:** replay, speedometer spoofing, stealth injection, CAN injection theft (2023 RAV4 style), keyless relay, OBD key programming over UDS, malicious OTA update, remote pivot through infotainment (2015 Jeep style), bus flood and fuzzing.
+- **Run a secure software update** (ISO 24089 / UN R156) in the OTA update tab, and try 8 update attacks and faults: tampered image, stolen director key, rollback, freeze, wrong VIN, endless download and power loss.
 - **Turn on 6 defences** one at a time: central gateway filtering, SecOC message authentication, an in-vehicle IDS with a vehicle SOC, UWB distance bounding, strong diagnostic access, and signed OTA with secure boot.
 - **Respond as a SOC analyst:** triage alerts and contain the attack.
 - **Investigate as DFIR:** acquire evidence, read fault codes and build the incident timeline and report.
